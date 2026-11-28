@@ -1,0 +1,15 @@
+{
+  "name": "asf",
+  "description": "Marketplace for the agentic software factory plugin",
+  "owner": {
+    "name": "Igor Rafael",
+    "email": "assisrafael@users.noreply.github.com"
+  },
+  "plugins": [
+    {
+      "name": "asf",
+      "description": "Agentic software factory: describe a job, approve its package, and the factory delivers it autonomously through a pipeline of stations.",
+      "source": "./"
+    }
+  ]
+}

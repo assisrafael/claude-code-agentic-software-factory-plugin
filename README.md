@@ -33,14 +33,38 @@ Each factory is independent and self-contained: it knows nothing about other fac
 ```
 sample-factory/
 ├── repos.md                  # repositories this factory works on
+├── worktrees/                # isolated git worktrees, one per job (not versioned)
 └── jobs/
     └── 0001-dark-mode/
-        ├── job.md            # written by you: what you want
+        ├── job.md            # written by you: what you want; also holds the job's status
         ├── package.md        # written by the factory, approved by you
         └── log.md            # what happened at each station
 ```
 
 Everything is Markdown, so a factory's state can be read, edited and versioned like any other text.
+
+[`examples/sample-factory`](examples/sample-factory) shows a factory with one packaged job.
+
+## Install and use
+
+```
+/plugin marketplace add assisrafael/claude-code-agentic-software-factory-plugin
+/plugin install asf@asf
+```
+
+Then, from a Claude session started inside a factory folder:
+
+| Command | What it does |
+|---|---|
+| `/asf:init [repo ...]` | Turns the current folder into a factory |
+| `/asf:new <request>` | Writes a new job as a `draft` |
+| `/asf:run [job]` | Advances jobs through their pipelines until nothing moves without you |
+| `/asf:approve <job>` | Approves a `packaged` job's package |
+| `/asf:unblock <job> [guidance]` | Unblocks a `blocked` job, with guidance or an amended package |
+| `/asf:cancel <job> [reason]` | Cancels a job |
+| `/asf:status [job]` | Lists jobs, with what needs you first |
+
+The stations run in the plugin's agents: `planner`, `implementer`, `reviewer` and `bug-investigator`. The rules and file formats they all follow are in the [`factory` skill](skills/factory/SKILL.md).
 
 ## Job lifecycle
 
