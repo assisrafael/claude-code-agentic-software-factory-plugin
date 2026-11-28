@@ -4,9 +4,10 @@ type: feature
 status: planned
 repo: web-app
 created: 2026-11-28
-parent:
-branch:
-pr:
+parent: 
+caused_by: 
+branch: 
+pr: 
 ---
 
 # Dark mode

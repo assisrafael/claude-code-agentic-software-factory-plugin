@@ -10,7 +10,8 @@ The session runs inside a **factory folder**: the folder that holds `factory.md`
 A factory knows two things apart:
 
 - A **product** is what gets built and kept: its vision, its repositories and its conventions. It has no tasks of its own and no end.
-- A **project** is an effort with an outcome, and holds the **tasks** that reach it. A project works on zero or more products: `pa-foundation` works on `personal-assistant`, while a project like `sso` may span several products. Every factory has the `ADHOC` project, with no product, for one-off work.
+- A **project** is an effort with an outcome and a timeline: it starts, has a target date, and is closed one day. It holds the **tasks** that reach its outcome, and works on zero or more products: `pa-foundation` works on `personal-assistant`, while a project like `sso` may span several.
+- An **ad hoc task** belongs to no project: one-off work with no outcome to reach and no end date, such as rotating a key or upgrading a CI image. Ad hoc tasks live in the factory's top-level `tasks/` folder.
 
 A task is a `feature`, a `bug` or a `chore` (one-off work that is neither), and its type picks its pipeline.
 
@@ -29,28 +30,33 @@ These rules hold at every station. When a rule and a convenience disagree, the r
 
 ```
 <factory>/
-├── factory.md                     # settings and project priority
+├── factory.md                     # settings and priority
 ├── worktrees/                     # git worktrees, one per task (not versioned)
 │   └── <task id>/
 ├── products/
 │   └── <product name>/
 │       └── product.md             # vision, repositories, conventions
-└── projects/
-    └── <project name>/
-        ├── project.md             # id, outcome, the products it works on
-        └── tasks/
-            └── <task id>-<slug>/
-                ├── task.md        # what is wanted, plus the task's status
-                ├── plan.md     # the plan the human approves
-                └── log.md         # what happened at each station, append-only
+├── projects/
+│   └── <project name>/
+│       ├── project.md             # id, outcome, timeline, the products it works on
+│       └── tasks/
+│           └── <task id>-<slug>/
+│               ├── task.md        # what is wanted, plus the task's status
+│               ├── plan.md        # the plan the human approves
+│               └── log.md         # what happened at each station, append-only
+└── tasks/                         # ad hoc tasks, laid out like a project's
+    └── <task id>-<slug>/
 ```
+
+A task's folder holds the same three files wherever it lives.
 
 ## Ids
 
 - **A project's id** is 2 to 6 capital letters, unique in the factory, set in its `project.md`: `WAPO` for a project named `web-app-poc`. It is fixed for the project's life, since its task ids contain it. The project's folder is named after the project's name, as a product's folder is after the product's: lowercase kebab-case. Products need no other id.
 - **A task's id** is its project's id, a dash, and a four-digit, zero-padded number counted within that project: `WAPO-0001`, `WAPO-0002`. The next number is one more than the highest in that project.
+- **An ad hoc task's id** is `T` and a six-digit, zero-padded number counted across the top-level `tasks/` folder: `T000001`, `T000002`. Six digits, because ad hoc tasks never end, while a project's four digits only need to last until it closes. It never collides with a project task's id, which has a dash and a prefix of at least two letters.
 
-A task id is unique across the factory, so a task is found by its id alone, at `projects/*/tasks/<task id>-*/`, and commands take it without naming the project. Ids are matched without regard to case: `wapo-1` and `WAPO-0001` name the same task.
+A task id is unique across the factory, so a task is found by its id alone, at `projects/*/tasks/<task id>-*/` or `tasks/<task id>-*/`, and commands take it without naming the project. Ids are matched without regard to case or leading zeros: `wapo-1` and `WAPO-0001` name the same task, as do `t1` and `T000001`.
 
 ## Lifecycle
 
@@ -66,11 +72,11 @@ The status lives in the `status` field of `task.md`'s frontmatter. Whoever chang
 
 ## Picking the next task
 
-Among tasks the factory can advance (`draft`, `approved`, `running`, and `waiting` tasks whose outside event happened), across all projects (in a closed project, only tasks already approved):
+Among tasks the factory can advance (`draft`, `approved`, `running`, and `waiting` tasks whose outside event happened), across all projects and the ad hoc tasks (in a closed project, only tasks already approved):
 
 1. Bug fixes before features and chores.
-2. Then by project priority, the order of the projects in `factory.md`.
-3. Then oldest first (lowest number in its project).
+2. Then by priority, the order of `factory.md`'s list, where `ad hoc` stands for the ad hoc tasks.
+3. Then oldest first (lowest number in its project, or among the ad hoc tasks).
 
 A running task is never interrupted for a higher-priority one.
 

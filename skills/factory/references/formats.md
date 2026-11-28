@@ -13,14 +13,14 @@ max_retries: 3       # default for plans that set none
 
 # Factory
 
-## Projects
+## Priority
 Highest priority first. The factory breaks ties between tasks of the same type in this order.
 
 1. THEME (web-app-themes)
-2. ADHOC (adhoc)
+2. ad hoc
 ```
 
-Projects are listed by id, with the name after it for people. Each project listed must have a folder under `projects/`. A project not listed comes last.
+Projects are listed by id, with the name after it for people. `ad hoc` stands for the ad hoc tasks in the top-level `tasks/` folder; `/asf:init` lists it. Each project listed must have a folder under `projects/`. A project, or `ad hoc`, not listed comes last, and a closed project can be removed from the list.
 
 ## product.md
 
@@ -63,6 +63,9 @@ id: THEME                  # 2 to 6 capital letters, unique in the factory, neve
 name: Web app themes
 status: active             # active | closed
 products: [web-app]        # the products it works on; [] for none
+started: 2026-11-28        # when the project started
+target: 2027-01-31         # when its outcome should be reached; moved only by a human
+closed:                    # set when it is closed
 ---
 
 # Web app themes
@@ -74,37 +77,20 @@ What is true when the project is done: "Users can pick light, dark or system the
 Anything the planner needs beyond the products' own: decisions made, constraints, order of work.
 ```
 
-A project is `closed` by a human when its outcome is reached or abandoned. The factory takes no new tasks for a closed project, and finishes those already approved.
+Every project ends: it is `closed` by a human when its outcome is reached or abandoned, and `closed` records the date. The factory takes no new tasks for a closed project, and finishes those already approved. Past its `target` date, a project is overdue: `/asf:status` says so, and only a human moves the target.
 
-The `ADHOC` project that `/asf:init` creates:
-
-```markdown
----
-id: ADHOC
-name: Ad hoc
-status: active
-products: []
----
-
-# Ad hoc
-
-## Outcome
-None: it holds one-off tasks that belong to no other project.
-
-## Context
-Each task names its own repository, or none.
-```
+Work with no outcome and no end date is not a project: it goes in the top-level `tasks/` folder as ad hoc tasks.
 
 ## task.md
 
-Written by the human (or by the factory, for a follow-up task).
+Written by the human (or by the factory, for a follow-up task). The same in a project's `tasks/` and in the top-level `tasks/`.
 
 ```markdown
 ---
-id: THEME-0001        # project id, dash, number within the project
+id: THEME-0001        # project id, dash, number within the project; T000001 for an ad hoc task
 type: feature        # feature | bug | chore
 status: draft        # see the lifecycle in SKILL.md
-repo: web-app        # a repository of the project's products; else a path or URL; empty for none
+repo: web-app        # a repository of a product (of the project's, for a project task); else a path or URL; empty for none
 created: 2026-11-28
 parent:              # id of the task that created this one, if any
 caused_by:           # bug fixes: id of the delivered task whose change caused the bug, if any
@@ -118,7 +104,7 @@ What you want, in plain words. For a bug: what happens, what should happen,
 and how to see it (steps, error messages, logs).
 ```
 
-The body is the human's request. The factory changes only the frontmatter, never the body. The task's project is the folder it lives in.
+The body is the human's request. The factory changes only the frontmatter, never the body. The task's project is the folder it lives in; an ad hoc task has none.
 
 ## plan.md
 

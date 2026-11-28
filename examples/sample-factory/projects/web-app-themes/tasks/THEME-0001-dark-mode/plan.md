@@ -1,14 +1,13 @@
 ---
-approved:
+approved: 
 max_retries: 3
 ---
 
 # Plan: Dark mode
 
 ## Summary
-Add a dark theme driven by CSS custom properties. The theme follows
-`prefers-color-scheme` by default, and a new setting lets users pick light,
-dark or system. The choice is stored in `localStorage`.
+Add a dark theme driven by CSS custom properties. The theme follows `prefers-color-scheme`
+by default, and a new setting lets users pick light, dark or system. The choice is stored in `localStorage`.
 
 ## Scope
 - In: `src/styles/theme.css`, `src/settings/`, `src/app/ThemeProvider.tsx` (new), their tests.

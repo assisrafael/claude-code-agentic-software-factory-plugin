@@ -3,7 +3,7 @@ description: Cancel a task
 argument-hint: "<task id> [reason]"
 ---
 
-Load the `asf:factory` skill first. Find the task by its id under `projects/*/tasks/`.
+Load the `asf:factory` skill first. Find the task by its id, as the skill's Ids section says.
 
 Cancel the task whose id is the first word of `$ARGUMENTS`; the rest is the reason.
 

@@ -5,7 +5,7 @@ name: Web app
 # Web app
 
 ## Vision
-A sample web app. Its vision and roadmap are in the web-app repository's README.md.
+The customer-facing web app. Its vision and roadmap are in the web-app repository's README.md.
 
 ## Repositories
 
@@ -17,3 +17,4 @@ A sample web app. Its vision and roadmap are in the web-app repository's README.
 
 ## Conventions
 - Commits follow Conventional Commits.
+- Every user-facing change has a Playwright test.

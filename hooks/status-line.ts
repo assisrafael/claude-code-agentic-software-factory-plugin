@@ -24,8 +24,10 @@ const listDirs = async ($: EngineInterface, path: string): Promise<string[]> => 
 
 const countTasks = async ($: EngineInterface, root: string): Promise<Map<string, number>> => {
   const counts = new Map<string, number>()
-  for (const project of await listDirs($, `${root}/projects`)) {
-    const tasksDir = `${root}/projects/${project}/tasks`
+  const projects = await listDirs($, `${root}/projects`)
+  // Each project's tasks, then the ad hoc tasks in the top-level tasks/ folder.
+  const tasksDirs = [...projects.map(project => `${root}/projects/${project}/tasks`), `${root}/tasks`]
+  for (const tasksDir of tasksDirs) {
     for (const task of await listDirs($, tasksDir)) {
       const text = await $.fs.read(`${tasksDir}/${task}/task.md`).catch(() => undefined)
       const status = typeof text === 'string' ? readStatus(text) : undefined

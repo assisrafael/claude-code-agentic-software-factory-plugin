@@ -66,4 +66,4 @@ A chore's actions outside the worktree are the ones the plan's Allowed actions n
 
 ## Follow-up tasks
 
-A station that finds work outside its plan creates a new task folder with `status: draft`, `parent: <id of this task>`, and a `task.md` describing what was found. It goes through planning and approval like any other task. The original task's status does not change.
+A station that finds work outside its plan creates a new task, in the same project (or ad hoc, for an ad hoc task), with `status: draft`, `parent: <id of this task>`, and a `task.md` describing what was found. It goes through planning and approval like any other task. The original task's status does not change.

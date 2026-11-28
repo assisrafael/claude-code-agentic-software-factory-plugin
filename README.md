@@ -33,9 +33,11 @@ Each factory is independent and self-contained: it knows nothing about other fac
 A factory keeps two things apart:
 
 - A **product** is what the factory builds and keeps: a web app, a library, this plugin. It has a vision, repositories and conventions, and it has no end.
-- A **project** is an effort with an outcome, such as *build the foundation of the web app* or *add a finance module*. It holds the **tasks** that reach that outcome, and it is closed when the outcome is reached.
+- A **project** is an effort with an outcome and a timeline, such as *build the foundation of the web app* or *add a finance module*. It starts, has a target date, and is closed one day. It holds the **tasks** that reach its outcome.
 
-A project works on zero or more products. Most work on one; a project like *single sign-on across all apps* may span several. Some work belongs to no project at all: rotating a token, fixing a shell alias, a one-off script. Every factory has the `ADHOC` project for that, with no product, where each task names its own repository or none.
+A project works on zero or more products. Most work on one; a project like *single sign-on across all apps* may span several.
+
+Some work has no outcome to reach and no end date: rotating a deploy key, upgrading a CI image, a one-off script. That work is not a project. It goes in the factory's top-level `tasks/` folder as **ad hoc tasks**, with ids like `T000001`, and each names its own repository or none.
 
 One factory can hold several products and projects, and one session serves them all.
 
@@ -43,27 +45,31 @@ One factory can hold several products and projects, and one session serves them 
 
 ```
 sample-factory/
-├── factory.md                    # settings, and the projects in priority order
+├── factory.md                    # settings, and the priority of projects and ad hoc tasks
 ├── worktrees/                    # isolated git worktrees, one per task (not versioned)
 ├── products/
-│   └── web-app/
-│       └── product.md            # vision, repositories and conventions
-└── projects/
-    ├── web-app-themes/
-    │   ├── project.md            # id (THEME), outcome, the products it works on
-    │   └── tasks/
-    │       └── THEME-0001-dark-mode/
-    │           ├── task.md       # written by you: what you want; also holds the task's status
-    │           ├── plan.md    # written by the factory, approved by you
-    │           └── log.md        # what happened at each station, with its metrics
-    └── adhoc/                    # id ADHOC: one-off tasks
+│   ├── web-app/
+│   │   └── product.md            # vision, repositories and conventions
+│   └── api/
+├── projects/
+│   ├── single-sign-on/           # id SSO, on web-app and api
+│   ├── web-app-themes/
+│   │   ├── project.md            # id (THEME), outcome, timeline, the products it works on
+│   │   └── tasks/
+│   │       └── THEME-0001-dark-mode/
+│   │           ├── task.md       # written by you: what you want; also holds the task's status
+│   │           ├── plan.md       # written by the factory, approved by you
+│   │           └── log.md        # what happened at each station, with its metrics
+│   └── api-rate-limits/          # id RATE
+└── tasks/                        # ad hoc tasks
+    └── T000001-rotate-deploy-key/
 ```
 
 Each project has a short id of 2 to 6 capital letters, unique in the factory: `WAPO` for a project named `web-app-poc`. Its tasks are numbered within the project and carry its id: `WAPO-0001`, `WAPO-0002`. So a task is named by its id alone, and the id says which project it belongs to.
 
 Everything is Markdown, so a factory's state can be read, edited and versioned like any other text.
 
-[`examples/sample-factory`](examples/sample-factory) shows a factory with one planned task.
+[`examples/sample-factory`](examples/sample-factory) shows a factory with two products, three projects and ad hoc tasks, with tasks in every status.
 
 ## Install and use
 
@@ -76,10 +82,10 @@ Then, from a Claude session started inside a factory folder:
 
 | Command | What it does |
 |---|---|
-| `/asf:init` | Turns the current folder into a factory, with the `ADHOC` project |
+| `/asf:init` | Turns the current folder into a factory |
 | `/asf:product <product> [repo ...]` | Adds a product with its repositories, or shows one |
-| `/asf:project <project> [product ...]` | Starts a project on some products, or shows one; `<id> close` closes it |
-| `/asf:new [project] <request>` | Writes a new task as a `draft` |
+| `/asf:project <project> [product ...]` | Starts a project with a target date, or shows one; `<id> target <date>` moves its target, `<id> close` closes it |
+| `/asf:new [project] <request>` | Writes a new task as a `draft`, in a project or ad hoc |
 | `/asf:run [task]` | Advances tasks through their pipelines until nothing moves without you |
 | `/asf:approve <task>` | Approves a `planned` task's plan |
 | `/asf:unblock <task> [guidance]` | Unblocks a `blocked` task, with guidance or an amended plan |
@@ -192,11 +198,11 @@ Other pipelines (investigations, documentation, pull request reviews) come later
 
 ## Priority
 
-When the factory picks the next task to work on, across all its projects:
+When the factory picks the next task to work on, across all its projects and ad hoc tasks:
 
 1. Bug fixes come before features and chores.
-2. Then tasks are taken in project priority order, as listed in `factory.md`.
-3. Then tasks of the same project are taken oldest first.
+2. Then by priority, as listed in `factory.md`, where ad hoc tasks have their own place.
+3. Then oldest first.
 
 A task that is already running is not interrupted when a higher-priority task arrives.
 

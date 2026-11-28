@@ -3,7 +3,7 @@ description: Approve a task's plan so the factory takes over
 argument-hint: "<task id>"
 ---
 
-Load the `asf:factory` skill first. Find the task by its id under `projects/*/tasks/`.
+Load the `asf:factory` skill first. Find the task by its id, as the skill's Ids section says.
 
 Approve task `$ARGUMENTS`:
 

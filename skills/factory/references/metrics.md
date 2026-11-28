@@ -2,7 +2,7 @@
 
 The factory's metrics exist to tune the factory itself: its agents, stations and rules. Every metric is computed from the tasks' `log.md` entries and `task.md` frontmatter, so nothing needs recording beyond what the formats already require.
 
-Each metric can be broken down by **project**, **product** (through the project's `products`), **task type**, **station** and **plugin version** (the `asf` field). Comparing versions is how a change to the plugin is judged: did it make the factory faster, cheaper, or better?
+Each metric can be broken down by **project** (ad hoc tasks as one group), **product** (through the project's `products`), **task type**, **station** and **plugin version** (the `asf` field). Comparing versions is how a change to the plugin is judged: did it make the factory faster, cheaper, or better?
 
 ## Productivity
 

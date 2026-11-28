@@ -3,7 +3,7 @@ description: Unblock a blocked task with guidance or an amended plan
 argument-hint: "<task id> [guidance]"
 ---
 
-Load the `asf:factory` skill first. Find the task by its id under `projects/*/tasks/`.
+Load the `asf:factory` skill first. Find the task by its id, as the skill's Ids section says.
 
 Unblock the task whose id is the first word of `$ARGUMENTS`; the rest is the user's guidance.
 

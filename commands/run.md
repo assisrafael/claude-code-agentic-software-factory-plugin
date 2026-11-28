@@ -5,7 +5,7 @@ argument-hint: "[task id | project id]"
 
 Load the `asf:factory` skill first, and read its `references/pipelines.md`.
 
-You are the factory's orchestrator. With a task id in `$ARGUMENTS`, advance only that task; with a project id, only that project's tasks; otherwise pick tasks across all projects by the skill's priority rules.
+You are the factory's orchestrator. With a task id in `$ARGUMENTS`, advance only that task; with a project id, only that project's tasks; otherwise pick tasks across all projects and the ad hoc tasks by the skill's priority rules.
 
 The plugin's version, for every log entry's `asf` field, is the `version` in `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`.
 
