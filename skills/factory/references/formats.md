@@ -9,6 +9,7 @@ The factory's settings. Its presence marks the folder as a factory.
 ```markdown
 ---
 budget:              # optional default for plans that set none, e.g. { tokens: 2M, time: 4h }
+concurrency: 1       # optional: how many stations may run at once (default 1)
 ---
 
 # Factory
@@ -161,9 +162,13 @@ One line per item of the plan checklist and the product's own, in order:
 
 The Checklist section answers every item of [plan-checklist.md](plan-checklist.md) and of the product's **Plan checklist**, as that file says. The plan check verifies it, and the human confirms the `human` items at approval.
 
+## pr.md
+
+Written by the implementer at the end of each build, in the task folder: the pull request's description, the change against each acceptance criterion and how to test it, in the product's conventions. Deliver opens or updates the pull request from it.
+
 ## log.md
 
-Append-only. One entry per event, newest last. Each entry is a heading, a **fields line**, and free text.
+Append-only. One entry per event, newest last. Each entry is a heading, a **fields line**, and free text. Entries are written only with `asf log` (and `asf claim`, `asf record`, `asf stale`), never by hand: the CLI dates them, adds the version and checks every field.
 
 ```markdown
 # Log
@@ -204,6 +209,12 @@ The heading is `## <date> <time> · <station> · <outcome>`, in local time, 24-h
 
 A human action that changes no status, such as an edit to a delivered branch or a correction to a task's files, is logged as `· note · <current status>` with `actor: human`.
 
+Entries that are not results:
+- **A claim** (`asf claim`) has a `claim` field naming the agent that took the work, or `orchestrator`; its outcome is `started`, or the status the claim set (`running` for the first build after approval). A station is in flight while its claim is the newest entry.
+- **A stale marker** (`asf stale --release`) repeats the claim's station with outcome `stale`: the claim got no result and the station is ready again.
+
+Station outcomes the CLI reads: `plan · done`; `plan check · planned | failed`; `recheck · approved` (the plan still fits what its dependencies landed) or `recheck · draft`; `implement | fix | do · done | blocked`; `verify · passed | failed`; `review · approved | changes`; `check · passed | failed`; `deliver · waiting | reported`; `follow up · merged` (the task stays `waiting` while it is monitored), `follow up · running` with `pr: changes | checks-failed`, `follow up · cancelled`; `monitor · passed | failed`; `retro · done`; `reproduce | diagnose · done`.
+
 The fields line is one list item of `key: value` pairs separated by ` · `. Metrics are computed from it, so its keys are fixed:
 
 | Key | When | Value |
@@ -218,6 +229,8 @@ The fields line is one list item of `key: value` pairs separated by ` · `. Metr
 | `items` | plan check with findings; retro with plan gaps | the checklist item ids involved, comma-separated: `feas-2, deps-2`. In a retro, the item that should have caught each plan gap, or `new` when no item covers it |
 | `unchecked` | approve | the checklist items the human approved while they were not met: `deps-2`. Omitted when every item was met |
 | `cause` | every entry that sends the task back (rework), and every `blocked` entry | what each problem traces to, counted: `plan 1, implementation 2` (see below) |
+| `claim` | claims | the agent that took the work item, or `orchestrator` |
+| `pr` | follow up | the pull request event: `merged`, `closed`, `changes`, `checks-failed` |
 | `kind` | blocked; unblock | why, one per problem, comma-separated when there are several: `scope`, `budget`, `unclear`, `unreproducible`, `access`, `other`; e.g. `access, scope` |
 | `rounds`, `rework`, `time` | retro | builds in all, rework rounds among them, and the task's total factory time; `tokens` and `cost` there are the task's totals |
 

@@ -10,7 +10,7 @@ You run **before approval**, so you may work only locally: in the task's worktre
 
 ## Reproduce
 
-Reproduce the bug described in `task.md`, ideally as a failing automated test committed on the task branch. Otherwise record exact steps and the observed output. If you cannot reproduce it, write what you tried and what information would help into `log.md`, set the task to `blocked` with `kind: unreproducible`, and stop.
+Reproduce the bug described in `task.md`, ideally as a failing automated test committed on the task branch. Otherwise record exact steps and the observed output. If you cannot reproduce it, write what you tried and what information would help into `log.md`, log `reproduce · blocked --status blocked --field kind=unreproducible`, and stop.
 
 ## Diagnose
 
@@ -18,6 +18,6 @@ Find the root cause: the place where the behavior first goes wrong, not where th
 
 When re-run after monitoring showed the symptoms continue, start from the previous diagnosis in `log.md` and explain why the earlier fix did not hold.
 
-Append a log entry with its fields line for each station and return a short summary.
+Log each station's result as `reproduce · done` or `diagnose · done`, with the reproduction or the root cause and its evidence as text.
 
-Date each log entry's heading with the clock when you write it (`date '+%Y-%m-%d %H:%M'`), and leave `duration`, `tokens` and `cost` out of its fields line: the orchestrator measures your run and adds them. Never estimate a value.
+Write every log entry, and every status change, with the `asf` CLI whose path the orchestrator gives you: `node <asf> log <task> "<station>" <outcome> [--status <status>] [--field key=value]... --text "..."`, run from the factory folder. It dates the entry from the clock, adds the plugin version, refuses fields and status changes the formats do not allow, and changes `status:` in `task.md` for you. Never write `log.md` or `status:` by hand. Leave out `duration`, `tokens` and `cost`: the orchestrator measures your run and records them. What you return is not read: everything the next station needs goes in the files.

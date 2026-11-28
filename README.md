@@ -247,6 +247,18 @@ Usage is the 5-hour and weekly windows of your plan, updated as they move. The t
 
 The status line is a plugin hooks module (`hooks/status-line.ts`). Where managed settings set `allowManagedHooksOnly` (or `disableAllHooks`), Claude Code does not load hooks modules from installed plugins, so the status line does not appear; the commands, skill and agents work as usual. `claude --debug` logs `hooks module asf@asf not loaded` when this is the case.
 
+## The asf CLI
+
+The factory's rules run in a small, dependency-free Node CLI, `bin/asf.mjs`, so that deciding what to do next is fast and deterministic rather than something an agent works out by reading Markdown:
+
+```
+node bin/asf.mjs next --json        # the ready work items, after every rule
+node bin/asf.mjs status             # every task, what it needs, and what needs you
+node bin/asf.mjs validate           # every factory file against the formats
+```
+
+`/asf:run` dispatches what `asf next` returns, and every station writes its log entries with `asf log`, which dates them, versions them and refuses anything the formats or the lifecycle do not allow. Its tests run against `examples/sample-factory`: `node --test cli/test/`.
+
 ## Rules
 
 - **Approval is the boundary.** The factory only touches what the approved plan names.
