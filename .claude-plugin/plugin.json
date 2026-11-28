@@ -1,6 +1,6 @@
 {
   "name": "asf",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Agentic software factory: describe a task, approve its plan, and the factory delivers it autonomously through a pipeline of stations.",
   "author": {
     "name": "Igor Rafael",

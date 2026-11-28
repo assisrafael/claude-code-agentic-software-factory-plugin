@@ -17,7 +17,7 @@ How fast and how cheaply the factory turns tasks into deliverables.
 | **Station time** | Median and slowest `duration` per station. |
 | **Cost per task** | Sum of `tokens` and `cost` over a task's entries, per task and per station. |
 | **Budget use** | For tasks with a budget: their spend as a share of it, and how many were blocked with `kind: budget`. Shows whether budgets are set where tasks really land. |
-| **Interventions per task** | Entries with `actor: human` other than the one approval: unblocks, amendments, change requests. Fewer means more autonomous. |
+| **Interventions per task** | Entries with `actor: human` other than the one approval: unblocks, amendments, change requests, notes. Fewer means more autonomous. |
 
 ## Quality
 
@@ -30,7 +30,7 @@ How good the factory's work is, judged first by its own checks and then by human
 | **First-pass review** | Share of tasks whose first review approved, or for chores, whose first check passed. | Implementer quality as the reviewer sees it. |
 | **Change requests** | Human change requests per pull request (`findings` on follow up entries). | Problems the factory's own review missed. The most direct measure of the reviewer. |
 | **Merge rate** | Pull requests merged, against closed without merging. | Whether deliverables were wanted as delivered. |
-| **Blocked rate** | Share of tasks that were ever `blocked`, by `kind`. | Where the factory's autonomy runs out. |
+| **Blocked rate** | Share of tasks that were ever `blocked`, by `kind` (an entry with several kinds counts once for each). | Where the factory's autonomy runs out. |
 | **Escaped defects** | Bug tasks with `caused_by` naming a task the factory delivered, per delivered task. | Problems that got past verify, review and the human review. |
 | **Fix holds** | Share of bug fixes whose monitor passed the first time, without going back to diagnose. | Whether diagnose finds the real root cause. |
 | **Monitor follow-ups** | Follow-up tasks created by monitor, per delivered task. | Problems found after delivery. |
@@ -43,7 +43,7 @@ Rework is every time a task goes back to implement, fix or do. It is the factory
 |---|---|---|
 | **Rework per task** | Rework rounds per task (`rework` in the retro), by what sent it back: verify, review or check, CI, human change request, monitor. | Where in the pipeline problems are caught. The later, the costlier. |
 | **First-time right** | Share of tasks done with no rework at all. | The overall quality of plan and implementation together. |
-| **Plan gaps** | Problems with cause `plan`, per task, and the share of tasks with none. | How effective the plans are. The figure to bring down by improving the planner, the product's vision or conventions, or the task's own description. |
+| **Plan gaps** | Problems with cause `plan`, from rework and from blocks, per task, and the share of tasks with none. | How effective the plans are. The figure to bring down by improving the planner, the product's vision or conventions, or the task's own description. |
 | **Implementation misses** | Problems with cause `implementation`, per task. | The plan was right and the change missed it: the implementer's share. |
 | **Environment noise** | Problems with cause `environment`, per task. | Flaky tests and infrastructure: not the plan's fault, but rework all the same. |
 | **Rework cost** | Tokens and factory time spent from the second round on, as a share of the task's total. | What rework costs. |

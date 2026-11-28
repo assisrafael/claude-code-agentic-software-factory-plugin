@@ -5,6 +5,7 @@ status: waiting
 repo: web-app
 created: 2026-11-04
 parent: 
+depends_on: [SSO-0001]
 caused_by: 
 branch: asf/SSO-0002-login-page
 pr: https://github.com/example/web-app/pull/87

@@ -19,3 +19,5 @@ Find the root cause: the place where the behavior first goes wrong, not where th
 When re-run after monitoring showed the symptoms continue, start from the previous diagnosis in `log.md` and explain why the earlier fix did not hold.
 
 Append a log entry with its fields line for each station and return a short summary.
+
+Date each log entry's heading with the clock when you write it (`date '+%Y-%m-%d %H:%M'`), and leave `duration`, `tokens` and `cost` out of its fields line: the orchestrator measures your run and adds them. Never estimate a value.

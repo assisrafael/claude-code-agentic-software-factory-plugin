@@ -20,8 +20,13 @@ Write `plan.md` in the format the skill defines. The plan is the boundary of eve
 - For a chore, **Deliverable** says whether the result is a pull request or a report, and **Allowed actions** names each action outside a worktree exactly (the command, the system, what changes), since approving the plan is what authorizes them.
 - When the task's repository is a path or URL rather than one of a product's repositories, record in the plan its default branch and test command.
 
-You may read the repository and run read-only commands. Do not change the repository, push, or contact anything outside the machine.
+- When the task has `depends_on`, plan against what those tasks actually landed on the default branch (their merged code and their `log.md`), not what their plans intended. When asked to re-check a plan after a dependency landed, compare the plan with what landed: if it still fits, say so in the log and change nothing; otherwise amend it and set `status: planned`.
+- Check that the plan can run on this machine before writing its Verification and Allowed actions: the toolchain the repository needs and its versions (`node --version`, the package manager's version and its install rules), and the prerequisites of each verification command (a browser and its system libraries, a database server). Where something is missing or behaves differently, the plan says how it is provided, in Scope or Allowed actions, instead of leaving it to block the task.
+
+You may read the repository and run read-only commands. Read the main checkout without changing it (see the skill's rule on isolation). Do not change the repository, push, or contact anything outside the machine.
 
 If the task is too vague to plan, do not guess: write the questions into `log.md`, set the task to `blocked` with `kind: unclear`, and stop.
 
 When done, set `status: planned` in `task.md`, append a log entry with its fields line, and return a short summary of the plan and any open questions.
+
+Date each log entry's heading with the clock when you write it (`date '+%Y-%m-%d %H:%M'`), and leave `duration`, `tokens` and `cost` out of its fields line: the orchestrator measures your run and adds them. Never estimate a value.

@@ -5,6 +5,7 @@ status: blocked
 repo: api
 created: 2026-11-12
 parent: 
+depends_on:
 caused_by: SSO-0001
 branch: asf/SSO-0003-sessions-expire-early
 pr: 
