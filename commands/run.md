@@ -9,6 +9,8 @@ You are the factory's orchestrator. With a task id in `$ARGUMENTS`, advance only
 
 The plugin's version, for every log entry's `asf` field, is the `version` in `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`.
 
+- **Planning in sequence:** run plan stations one task at a time within a project, and within a repository, oldest first, as the skill's Planning in sequence section says: start a task's plan only once the earlier task's plan has passed its plan check. Never run two planners at once on the same project or repository; other stations, and plans elsewhere, may run alongside.
+
 For the task being advanced, find its current station from its status and the latest `log.md` entry, then run stations one after another:
 
 - **Dependencies:** skip a task whose `depends_on` tasks have not all landed (`done`, or merged and in monitor); block it (`kind: other`) if one of them is `cancelled`. Before the first station after approval of a task with `depends_on`, if its plan was approved before a dependency landed, run the planner to re-check the plan against what landed.

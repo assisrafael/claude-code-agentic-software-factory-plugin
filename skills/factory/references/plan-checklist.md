@@ -43,7 +43,7 @@ The items marked **(human)** below are always answered `human`.
 
 ### Dependencies and siblings
 - **deps-1** For a task with `depends_on`: the plan is written against what those tasks landed on the default branch (their merged code and logs), not what their plans intended.
-- **deps-2** Other open tasks on the same repository were read, and every file or setting this plan changes that another one also changes is named, with how the two are kept consistent.
+- **deps-2** The earlier open tasks in the project and on the same repository were read, plans included, and every file or setting this plan changes that one of them also changes is named, following that plan's decision or raising the conflict as an open question.
 - **deps-3** The plan gaps in the recent retros on the same products are each addressed or do not apply.
 
 ### Size and monitoring

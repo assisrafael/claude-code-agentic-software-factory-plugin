@@ -88,6 +88,12 @@ Among tasks the factory can advance (`draft`, `approved`, `running`, and `waitin
 
 A running task is never interrupted for a higher-priority one.
 
+## Planning in sequence
+
+Plans within a project are written **one at a time**, oldest task first, and so are plans of tasks on the same repository. Each plan is written knowing the earlier ones: the planner reads the plans of the earlier open tasks, approved or not, and builds on them rather than beside them, so two plans never decide the same thing differently. A task's plan starts only once the plan before it in that order has passed its plan check. Plans of tasks in different projects on different repositories may be written in parallel.
+
+Tasks are written the same way: a new task is written after reading the project's existing tasks, so it neither repeats nor contradicts them, and says which of them it builds on (`depends_on`).
+
 ## References
 
 - Pipelines, station by station: [references/pipelines.md](references/pipelines.md)

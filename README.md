@@ -211,6 +211,8 @@ When the factory picks the next task to work on, across all its projects and ad 
 
 A task that is already running is not interrupted when a higher-priority task arrives.
 
+Plans in a project, and on a repository, are written one at a time, oldest first, each knowing the plans before it, so two plans never decide the same thing differently. New tasks are written the same way, after reading the project's existing ones.
+
 A task can depend on others (`depends_on` in its `task.md`). The factory does not plan or advance it until their changes have landed, and checks an earlier plan against what landed before implementing it.
 
 ## Metrics
