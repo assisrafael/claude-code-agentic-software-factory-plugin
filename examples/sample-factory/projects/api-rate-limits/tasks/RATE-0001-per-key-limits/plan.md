@@ -1,6 +1,6 @@
 ---
 approved: 2026-11-26 by Sam Example
-max_retries: 3
+budget: { tokens: 1M, time: 3h }
 ---
 
 # Plan: Per-key rate limits

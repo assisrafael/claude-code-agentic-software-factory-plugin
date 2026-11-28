@@ -1,6 +1,6 @@
 ---
 approved: 2026-11-12 by Sam Example
-max_retries: 3
+budget: 
 ---
 
 # Plan: Sessions expire after 1 hour

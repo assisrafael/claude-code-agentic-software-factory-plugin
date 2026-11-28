@@ -1,6 +1,6 @@
 ---
 approved: 2026-11-28 by Sam Example
-max_retries: 3
+budget: 
 ---
 
 # Plan: Upgrade Node in CI to 24

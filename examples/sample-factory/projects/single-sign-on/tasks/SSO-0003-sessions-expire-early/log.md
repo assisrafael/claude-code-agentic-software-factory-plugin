@@ -22,7 +22,7 @@ Wrote plan.md.
 Approved by Sam Example.
 
 ## 2026-11-12 13:31 · fix · blocked
-- asf: 0.2.0 · actor: factory · duration: 15m · tokens: 98k · cost: $0.83 · attempt: 1/3 · kind: scope
+- asf: 0.2.0 · actor: factory · duration: 15m · tokens: 98k · cost: $0.83 · round: 1 · kind: scope
 Extending sessions on activity needs the identity provider's refresh tokens, which means
 requesting the `offline_access` scope in `internal/auth/oidc.go`'s provider configuration.
 The plan's scope covers only `internal/auth/session.go`. Decide whether to widen the scope,

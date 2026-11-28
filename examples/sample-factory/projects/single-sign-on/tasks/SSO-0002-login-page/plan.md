@@ -1,6 +1,6 @@
 ---
 approved: 2026-11-04 by Sam Example
-max_retries: 3
+budget: 
 ---
 
 # Plan: Sign-in page with SSO

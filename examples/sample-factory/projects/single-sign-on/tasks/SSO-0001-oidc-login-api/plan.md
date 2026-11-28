@@ -1,6 +1,6 @@
 ---
 approved: 2026-11-02 by Sam Example
-max_retries: 3
+budget: 
 ---
 
 # Plan: OIDC login in the API

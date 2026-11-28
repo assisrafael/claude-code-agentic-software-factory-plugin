@@ -16,7 +16,7 @@ Check:
 4. For a bug fix: the fix addresses the root cause in the plan, the regression test fails without the fix and passes with it, and nothing beyond the fix changed.
 5. For a chore (the check station): run the plan's verification commands, and check every acceptance criterion against the actual result, including the outcome of each action recorded in `log.md`, not only the diff. Your verdict is `pass` or `fail` instead of `approve` or `changes`.
 
-Do not edit any file. Return a verdict, with the number of findings for the log's `findings` field:
+Do not edit any file. Return a verdict, with the number of findings for the log's `findings` field, and each finding's cause: `plan` if the plan did not cover it (the change did what the plan said, and that was not enough), `implementation` if the plan covered it and the change missed it:
 
 - `approve`, with the evidence for each criterion; or
 - `changes`, with numbered findings, each naming the file:line, what is wrong, and what would fix it.

@@ -8,7 +8,7 @@ The factory's settings. Its presence marks the folder as a factory.
 
 ```markdown
 ---
-max_retries: 3       # default for plans that set none
+budget:              # optional default for plans that set none, e.g. { tokens: 2M, time: 4h }
 ---
 
 # Factory
@@ -113,7 +113,7 @@ Written by the planner; approved by the human. An amendment rewrites it and retu
 ```markdown
 ---
 approved:            # set by /asf:approve: date and who approved
-max_retries: 3
+budget:              # optional: { tokens: 2M, time: 4h }, either or both; empty for none
 ---
 
 # Plan: Dark mode
@@ -157,12 +157,20 @@ Append-only. One entry per event, newest last. Each entry is a heading, a **fiel
 - asf: 0.2.0 · actor: factory · duration: 6m · tokens: 48k · cost: $0.41
 Wrote plan.md. Open question for the reviewer of the plan: ...
 
-## 2026-11-28 10:40 · verify · failed
-- asf: 0.2.0 · actor: factory · duration: 2m · attempt: 1/3
-`npm test`: 2 failures in theme.test.ts. Back to implement.
-
 ## 2026-11-28 11:15 · approve · approved
 - asf: 0.2.0 · actor: human
+
+## 2026-11-28 11:52 · implement · done
+- asf: 0.2.0 · actor: factory · duration: 30m · tokens: 190k · cost: $1.60 · round: 1
+
+## 2026-11-28 11:58 · verify · failed
+- asf: 0.2.0 · actor: factory · duration: 2m · round: 1 · cause: implementation 1
+`npm test`: 2 failures in theme.test.ts. Back to implement.
+
+## 2026-11-28 14:30 · retro · done
+- asf: 0.2.0 · actor: factory · rounds: 3 · rework: 2 · cause: plan 1, implementation 1 · tokens: 410k · time: 1h05m
+Plan gaps: the plan did not say the theme must apply before first paint; the human
+review asked for it. Plans for web-app themes should state when the theme loads.
 ```
 
 The heading is `## <date> <time> · <station> · <outcome>`, in local time, 24-hour. A status change names the new status as the outcome. A `blocked` entry says exactly what the human needs to decide or provide.
@@ -176,8 +184,20 @@ The fields line is one list item of `key: value` pairs separated by ` · `. Metr
 | `duration` | a station ran | wall-clock time of the station: `45s`, `6m`, `1h20m` |
 | `tokens` | a station ran an agent or model | tokens the station used, when known: `48k` |
 | `cost` | a station ran an agent or model | its estimated cost, when known: `$0.41` |
-| `attempt` | verify, review, implement, fix | the round within the task's retry budget: `2/3` |
-| `findings` | review; follow up on change requests | how many findings or change requests: `3` |
-| `kind` | blocked; unblock | why: `scope`, `retries`, `unclear`, `unreproducible`, `access`, `other` |
+| `round` | implement, fix, do, and the verify, review, check and follow up after them | which build of the change this is: `1` for the first, one more after each rework |
+| `findings` | review, check; follow up on change requests | how many findings or change requests: `3` |
+| `cause` | every entry that sends the task back (rework) | what each problem traces to, counted: `plan 1, implementation 2` (see below) |
+| `kind` | blocked; unblock | why: `scope`, `budget`, `unclear`, `unreproducible`, `access`, `other` |
+| `rounds`, `rework`, `time` | retro | builds in all, rework rounds among them, and the task's total factory time; `tokens` and `cost` there are the task's totals |
 
 Omit a key that does not apply; never invent a value. A value that is not known is left out, not guessed.
+
+### Causes of rework
+
+Every entry that sends the task back to implement, fix or do says what each problem traces to:
+
+- `plan`: the plan was missing, wrong or ambiguous about it. The change did what the plan said, and that was not enough: a human change request the acceptance criteria did not cover, a finding about something the scope left out.
+- `implementation`: the plan covered it, and the change did not meet it.
+- `environment`: nothing was wrong with the change: a flaky test, a CI or infrastructure failure.
+
+Whoever finds the problem classifies it: the reviewer for its findings, the orchestrator for verify, CI and human change requests, comparing each with the plan.

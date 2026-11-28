@@ -1,5 +1,5 @@
 ---
-max_retries: 3
+budget:
 ---
 
 # Factory

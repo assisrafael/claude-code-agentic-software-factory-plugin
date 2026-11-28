@@ -113,7 +113,7 @@ any status → cancelled
 | `approved` | You approved the plan; the factory takes over |
 | `running` | The task is moving through the pipeline |
 | `waiting` | The task is waiting for something outside the factory, such as a pull request review, a merge or a deployment, and resumes when it happens |
-| `blocked` | The factory cannot continue on its own and needs a human: for example, tests or review kept failing after the allowed retries, or the work needs something the plan does not allow. The reason is recorded in `log.md` |
+| `blocked` | The factory cannot continue on its own and needs a human: for example, the work needs something the plan does not allow, or the task used up its budget. The reason is recorded in `log.md` |
 | `done` | The task's expectations were met: its deliverable exists and satisfies the plan's acceptance criteria |
 | `cancelled` | A human stopped the task: for example, by cancelling it or by closing its pull request without merging |
 
@@ -208,12 +208,23 @@ A task that is already running is not interrupted when a higher-priority task ar
 
 ## Metrics
 
-The factory measures itself, so the plugin can be tuned with data rather than impressions. Every log entry carries a fixed fields line: the plugin version, who acted (the factory or a human), how long the station took, its tokens and cost, its retry round, and its findings. `/asf:metrics` computes two families of metrics from those lines:
+The factory measures itself, so the plugin can be tuned with data rather than impressions. Every log entry carries a fixed fields line: the plugin version, who acted (the factory or a human), how long the station took, its tokens and cost, which build of the change it is, its findings, and what each problem traces to. `/asf:metrics` computes three families of metrics from those lines:
 
 - **Productivity:** throughput, lead time (split into factory time and time waiting on a human), time per station, cost per task, and human interventions per task.
-- **Quality:** plans approved without amendment, first-pass verify and review, rework rounds, human change requests per pull request, merge rate, blocked rate and why, escaped defects (bug tasks traced back to a task the factory delivered), and fixes that held.
+- **Quality:** plans approved without amendment, first-pass verify and review, human change requests per pull request, merge rate, blocked rate and why, escaped defects (bug tasks traced back to a task the factory delivered), and fixes that held.
+- **Rework:** how often tasks go back to be built again, what sent them back, and whether each problem traces to the **plan** (it was missing, wrong or ambiguous), the **implementation** (the plan was right, the change missed it) or the **environment** (flaky tests, infrastructure). Plan gaps are the measure of how good the plans are, and the figure to bring down.
 
 Every metric can be broken down by project, product, task type, station and plugin version. Comparing versions is how a change to the plugin is judged: whether it made the factory faster, cheaper or better. The definitions are in [`references/metrics.md`](skills/factory/references/metrics.md).
+
+## Rework, retros and budgets
+
+A task iterates until it is done: there is no limit on how many times it goes back to be built again. Instead of a limit, the factory learns from rework:
+
+- **Every rework is classified.** When verify, review, CI or a human sends a task back, each problem is recorded with its cause: plan, implementation or environment.
+- **Every done task gets a retro.** Its last log entry sums up its rework and names each plan gap in plain words: what the plan should have said.
+- **Plans learn from retros.** The planner reads the recent retros of tasks on the same products before it writes a plan, so the same gap is not missed twice.
+
+A **budget** is optional. A plan, or the factory as a default, can cap a task's tokens, its factory time (time the factory spent working, not time waiting on you), or both. A task that uses up its budget is `blocked` until you raise the budget, give guidance or cancel it. Without a budget, a task runs until it is complete.
 
 ## Status line
 

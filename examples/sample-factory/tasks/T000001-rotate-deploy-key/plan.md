@@ -1,6 +1,6 @@
 ---
 approved: 2026-11-18 by Sam Example
-max_retries: 3
+budget: 
 ---
 
 # Plan: Rotate the deploy key

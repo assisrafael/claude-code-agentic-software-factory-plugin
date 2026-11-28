@@ -12,4 +12,4 @@ Compute every metric in `references/metrics.md` from the tasks' `log.md` entries
 
 Parse the logs with a script, not by reading: run it with Bash so the numbers are exact. Count a metric only over the tasks it applies to (a task still running has no lead time), and show the number of tasks behind each figure. Where log entries lack a field a metric needs, say how many and leave them out; never estimate.
 
-Report two tables, Productivity and Quality, one column per group. Then, in a few lines, what stands out, read as the metrics reference's pairs suggest, and which part of the plugin (planner, implementer, reviewer, bug investigator, a station's rules) a change would most likely improve. Read only; change nothing.
+Report three tables, Productivity, Quality and Rework, one column per group, followed by the recurring plan gaps from the retros, grouped by product, most frequent first. Then, in a few lines, what stands out, read as the metrics reference's pairs suggest, and which part of the plugin (planner, implementer, reviewer, bug investigator, a station's rules) a change would most likely improve. Read only; change nothing.

@@ -4,7 +4,11 @@ A task's `type` in `task.md` picks its pipeline. A station with the same name do
 
 **Who runs a station:** stations marked with an agent run in that subagent, with a fresh context, given the task folder's path. The others run in the orchestrating session (`/asf:run`).
 
-**Retries:** when verify, review or check fails, the task goes back to implement, fix or do, with the failure as input. After the plan's `max_retries` failed rounds in a row (default: `factory.md`'s, else 3), the task becomes `blocked` with `kind: retries`.
+**Rework:** when verify, review or check fails, a CI check fails, or a human requests changes, the task goes back to implement, fix or do, with the problem as input, and the next build is one more `round`. There is no limit: a task iterates until it is done. Each entry that sends a task back records the `cause` of every problem (`plan`, `implementation` or `environment`, see [formats.md](formats.md)), so that rework can be traced to the plans and the stations that caused it.
+
+**Budget:** a plan may set a `budget` of tokens, factory time (the sum of its stations' durations, not time spent waiting on a human), or both; `factory.md` may set a default; with neither, the task has no budget. After each station the orchestrator adds up the task's spend. When a budget is used up, the task becomes `blocked` with `kind: budget`, and the human raises the budget, gives guidance or cancels the task. A station that is running is never stopped, so the last station may go over by its own cost.
+
+**Retro:** the entry that sets a task to `done` is a `retro` entry, written by the orchestrator: its rounds, its rework by cause, its total tokens and time, and in plain words each **plan gap**, a problem with cause `plan`, and what the plan should have said. The planner reads recent retros when it plans the next task on the same products, so plan gaps become rarer.
 
 ## Feature request (`type: feature`)
 

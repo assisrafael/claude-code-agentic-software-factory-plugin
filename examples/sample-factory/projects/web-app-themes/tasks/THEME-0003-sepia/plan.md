@@ -1,6 +1,6 @@
 ---
 approved: 
-max_retries: 3
+budget: 
 ---
 
 # Plan: Sepia theme
