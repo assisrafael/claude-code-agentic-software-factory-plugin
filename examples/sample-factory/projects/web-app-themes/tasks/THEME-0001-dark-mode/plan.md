@@ -3,7 +3,7 @@ approved:
 max_retries: 3
 ---
 
-# Package: Dark mode
+# Plan: Dark mode
 
 ## Summary
 Add a dark theme driven by CSS custom properties. The theme follows
@@ -27,9 +27,9 @@ A merged pull request on example/web-app.
 - `npm run lint`
 
 ## Allowed actions
-- Push branch `asf/0001-dark-mode` to example/web-app.
+- Push branch `asf/THEME-0001-dark-mode` to example/web-app.
 - Open a pull request from it against `main`.
 
 ## Monitoring
 Nothing to monitor beyond the pull request's checks: the change is client-side
-and has no deployment metrics. The job is done once the pull request is merged.
+and has no deployment metrics. The task is done once the pull request is merged.

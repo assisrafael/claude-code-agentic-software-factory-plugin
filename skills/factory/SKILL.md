@@ -1,54 +1,81 @@
 ---
 name: factory
-description: Rules, folder layout, job lifecycle and file formats of an agentic software factory. Load it before any asf command or station works on a factory folder, and whenever you read or change a job's job.md, package.md or log.md.
+description: Rules, folder layout, task lifecycle, metrics and file formats of an agentic software factory. Load it before any asf command or station works on a factory folder, and whenever you read or change a factory.md, product.md, project.md, or a task's task.md, plan.md or log.md.
 ---
 
 # Agentic software factory
 
-The session runs inside a **factory folder**. That folder holds this factory's data; the plugin holds only the machinery. Never read or write another factory's folder.
+The session runs inside a **factory folder**: the folder that holds `factory.md`. That folder holds this factory's data; the plugin holds only the machinery. Never read or write another factory's folder.
+
+A factory knows two things apart:
+
+- A **product** is what gets built and kept: its vision, its repositories and its conventions. It has no tasks of its own and no end.
+- A **project** is an effort with an outcome, and holds the **tasks** that reach it. A project works on zero or more products: `pa-foundation` works on `personal-assistant`, while a project like `sso` may span several products. Every factory has the `ADHOC` project, with no product, for one-off work.
+
+A task is a `feature`, a `bug` or a `chore` (one-off work that is neither), and its type picks its pipeline.
 
 ## Rules
 
 These rules hold at every station. When a rule and a convenience disagree, the rule wins.
 
-1. **Approval is the boundary.** After approval, touch only what the approved `package.md` names: its repository, its scope, its allowed actions. Anything else blocks the job (`blocked`, reason in `log.md`). Before approval, only reproduce and diagnose may run code, and only locally in an isolated worktree, with nothing leaving the machine.
+1. **Approval is the boundary.** After approval, touch only what the approved `plan.md` names: its repository, its scope, its allowed actions. Anything else blocks the task (`blocked`, reason in `log.md`). Before approval, only reproduce and diagnose may run code, and only locally in an isolated worktree, with nothing leaving the machine.
 2. **Never merge.** Open pull requests ready for review; merging is always a human decision. Never push to a default branch, never force-push a branch you did not create, never close a human's pull request.
-3. **State lives in files.** Every status change and every station result is written to the job's files before moving on, so a restarted session picks up from the files alone. Never rely on session memory for job state.
-4. **Never give up.** A job ends only as `done`, or as `cancelled` by a human. When the factory cannot continue, the job becomes `blocked`, never abandoned.
+3. **State lives in files.** Every status change and every station result is written to the task's files before moving on, so a restarted session picks up from the files alone. Never rely on session memory for task state.
+4. **Never give up.** A task ends only as `done`, or as `cancelled` by a human. When the factory cannot continue, the task becomes `blocked`, never abandoned.
 5. **Work in isolation.** Code changes happen in a git worktree under the factory's `worktrees/` folder, never in the repository's main checkout.
+6. **Measure everything.** Every log entry carries the fields line defined in [references/formats.md](references/formats.md), so the factory's metrics can be computed from the logs alone.
 
 ## Folder layout
 
 ```
 <factory>/
-├── repos.md                 # repositories this factory works on
-├── worktrees/               # git worktrees, one per job (not versioned)
-└── jobs/
-    └── <NNNN>-<slug>/
-        ├── job.md           # what is wanted, plus the job's status
-        ├── package.md       # the plan the human approves
-        └── log.md           # what happened at each station, append-only
+├── factory.md                     # settings and project priority
+├── worktrees/                     # git worktrees, one per task (not versioned)
+│   └── <task id>/
+├── products/
+│   └── <product name>/
+│       └── product.md             # vision, repositories, conventions
+└── projects/
+    └── <project name>/
+        ├── project.md             # id, outcome, the products it works on
+        └── tasks/
+            └── <task id>-<slug>/
+                ├── task.md        # what is wanted, plus the task's status
+                ├── plan.md     # the plan the human approves
+                └── log.md         # what happened at each station, append-only
 ```
 
-Job ids are four-digit, zero-padded and increase by one: the next id is one more than the highest existing id.
+## Ids
+
+- **A project's id** is 2 to 6 capital letters, unique in the factory, set in its `project.md`: `WAPO` for a project named `web-app-poc`. It is fixed for the project's life, since its task ids contain it. The project's folder is named after the project's name, as a product's folder is after the product's: lowercase kebab-case. Products need no other id.
+- **A task's id** is its project's id, a dash, and a four-digit, zero-padded number counted within that project: `WAPO-0001`, `WAPO-0002`. The next number is one more than the highest in that project.
+
+A task id is unique across the factory, so a task is found by its id alone, at `projects/*/tasks/<task id>-*/`, and commands take it without naming the project. Ids are matched without regard to case: `wapo-1` and `WAPO-0001` name the same task.
 
 ## Lifecycle
 
 ```
-draft → packaged → approved → running ⇄ waiting
+draft → planned → approved → running ⇄ waiting
                                  ⇅
                               blocked
 running → done
 any status → cancelled
 ```
 
-The status lives in the `status` field of `job.md`'s frontmatter. Whoever changes it also appends a log entry saying why. Only a human moves a job to `approved` (with `/asf:approve`), out of `blocked` (with `/asf:unblock`) or to `cancelled` (with `/asf:cancel`, or by closing the pull request unmerged).
+The status lives in the `status` field of `task.md`'s frontmatter. Whoever changes it also appends a log entry saying why. Only a human moves a task to `approved` (with `/asf:approve`), out of `blocked` (with `/asf:unblock`) or to `cancelled` (with `/asf:cancel`, or by closing the pull request unmerged).
 
-## Picking the next job
+## Picking the next task
 
-Among jobs the factory can advance (`draft`, `approved`, `running`, and `waiting` jobs whose outside event happened), bug fixes come before feature requests, and jobs of the same type are taken oldest first (lowest id). A running job is never interrupted for a higher-priority one.
+Among tasks the factory can advance (`draft`, `approved`, `running`, and `waiting` tasks whose outside event happened), across all projects (in a closed project, only tasks already approved):
 
-## Pipelines and formats
+1. Bug fixes before features and chores.
+2. Then by project priority, the order of the projects in `factory.md`.
+3. Then oldest first (lowest number in its project).
+
+A running task is never interrupted for a higher-priority one.
+
+## References
 
 - Pipelines, station by station: [references/pipelines.md](references/pipelines.md)
-- Formats of `repos.md`, `job.md`, `package.md` and `log.md`: [references/formats.md](references/formats.md)
+- Formats of `factory.md`, `product.md`, `project.md`, `task.md`, `plan.md` and `log.md`: [references/formats.md](references/formats.md)
+- Productivity and quality metrics, and how each is computed: [references/metrics.md](references/metrics.md)

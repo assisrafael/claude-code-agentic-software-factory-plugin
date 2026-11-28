@@ -1,14 +1,14 @@
 ---
-description: Cancel a job
-argument-hint: "<job id> [reason]"
+description: Cancel a task
+argument-hint: "<task id> [reason]"
 ---
 
-Load the `asf:factory` skill first.
+Load the `asf:factory` skill first. Find the task by its id under `projects/*/tasks/`.
 
-Cancel the job whose id is the first word of `$ARGUMENTS`; the rest is the reason.
+Cancel the task whose id is the first word of `$ARGUMENTS`; the rest is the reason.
 
-1. If the job is already `done` or `cancelled`, say so and stop.
+1. If the task is already `done` or `cancelled`, say so and stop.
 2. Confirm with the user, naming anything left open: an open pull request, a worktree, a branch.
-3. On confirmation, set `status: cancelled` and append a log entry `· cancel · cancelled` with the reason.
+3. On confirmation, set `status: cancelled` and append a log entry `· cancel · cancelled` with `actor: human` and the reason.
 
 Do not close pull requests, delete branches or remove worktrees: list them and leave that to the user.

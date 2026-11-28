@@ -1,7 +1,7 @@
 ---
-id: "0001"
+id: THEME-0001
 type: feature
-status: packaged
+status: planned
 repo: web-app
 created: 2026-11-28
 parent:
