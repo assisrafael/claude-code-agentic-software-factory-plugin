@@ -5,6 +5,7 @@ status: approved
 repo: git@github.com:example/infra-scripts.git
 created: 2026-11-27
 parent: 
+depends_on:
 caused_by: 
 branch: 
 pr: 

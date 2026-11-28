@@ -206,6 +206,8 @@ When the factory picks the next task to work on, across all its projects and ad 
 
 A task that is already running is not interrupted when a higher-priority task arrives.
 
+A task can depend on others (`depends_on` in its `task.md`). The factory does not plan or advance it until their changes have landed, and checks an earlier plan against what landed before implementing it.
+
 ## Metrics
 
 The factory measures itself, so the plugin can be tuned with data rather than impressions. Every log entry carries a fixed fields line: the plugin version, who acted (the factory or a human), how long the station took, its tokens and cost, which build of the change it is, its findings, and what each problem traces to. `/asf:metrics` computes three families of metrics from those lines:
@@ -236,12 +238,14 @@ asf · 5h 32% · 7d 18% · 1 planned · 2 running · 1 waiting · 1 blocked
 
 Usage is the 5-hour and weekly windows of your plan, updated as they move. The task counts update whenever a task file changes. The status line shows nothing in a session outside a factory folder.
 
+The status line is a plugin hooks module (`hooks/status-line.ts`). Where managed settings set `allowManagedHooksOnly` (or `disableAllHooks`), Claude Code does not load hooks modules from installed plugins, so the status line does not appear; the commands, skill and agents work as usual. `claude --debug` logs `hooks module asf@asf not loaded` when this is the case.
+
 ## Rules
 
 - **Approval is the boundary.** The factory only touches what the approved plan names.
 - **Never merges.** When a task delivers a pull request, merging it stays a human decision; the factory follows up before and after.
 - **State lives in files.** The factory's progress is in the factory folder, not in the session's memory, so a restarted session picks up where it left off.
-- **Measures everything.** Every step is logged with the fields its metrics need.
+- **Measures everything, invents nothing.** Every step is logged with the fields its metrics need, and a value nobody measured is left out.
 
 ## License
 

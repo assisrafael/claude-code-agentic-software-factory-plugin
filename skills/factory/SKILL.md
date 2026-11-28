@@ -23,8 +23,8 @@ These rules hold at every station. When a rule and a convenience disagree, the r
 2. **Never merge.** Open pull requests ready for review; merging is always a human decision. Never push to a default branch, never force-push a branch you did not create, never close a human's pull request.
 3. **State lives in files.** Every status change and every station result is written to the task's files before moving on, so a restarted session picks up from the files alone. Never rely on session memory for task state.
 4. **Never give up.** A task ends only as `done`, or as `cancelled` by a human. When the factory cannot continue, the task becomes `blocked`, never abandoned.
-5. **Work in isolation.** Code changes happen in a git worktree under the factory's `worktrees/` folder, never in the repository's main checkout.
-6. **Measure everything.** Every log entry carries the fields line defined in [references/formats.md](references/formats.md), so the factory's metrics can be computed from the logs alone.
+5. **Work in isolation.** Code changes happen in a git worktree under the factory's `worktrees/` folder, never in the repository's main checkout. Before a task has a worktree, read the main checkout without changing it: no git command that writes to it (`checkout`, `switch`, `stash`, `add`, `reset`, `pull`); prefer `git show <branch>:<path>` and `git ls-tree`, since other stations may be reading it at the same time.
+6. **Measure everything, invent nothing.** Every log entry carries the fields line defined in [references/formats.md](references/formats.md), so the factory's metrics can be computed from the logs alone. A value nobody measured is left out, never estimated: an agent leaves `duration`, `tokens` and `cost` to the orchestrator, which measures each agent call, and every heading's time is the clock's when the entry is written.
 
 ## Folder layout
 
@@ -68,11 +68,19 @@ running → done
 any status → cancelled
 ```
 
-The status lives in the `status` field of `task.md`'s frontmatter. Whoever changes it also appends a log entry saying why. Only a human moves a task to `approved` (with `/asf:approve`), out of `blocked` (with `/asf:unblock`) or to `cancelled` (with `/asf:cancel`, or by closing the pull request unmerged).
+The status lives in the `status` field of `task.md`'s frontmatter. Whoever changes it also appends a log entry saying why. The orchestrator sets `running` when it starts the first station after an approval or an unblock, and says so in that station's entry. Only a human moves a task to `approved` (with `/asf:approve`), out of `blocked` (with `/asf:unblock`) or to `cancelled` (with `/asf:cancel`, or by closing the pull request unmerged).
+
+## Dependencies
+
+A task can depend on others: `depends_on` in `task.md` lists the ids of tasks whose change must land first. A dependency has **landed** when that task is `done`, or its pull request is merged and it is in monitor.
+
+- Until every dependency has landed, the factory neither plans nor advances the task. It keeps its status, and `/asf:status` shows what it waits for.
+- A dependency that is `cancelled` blocks the task (`kind: other`): the human decides whether it still makes sense.
+- A plan written before a dependency landed is checked again before its first station after approval: the planner compares it with what landed and amends it if it no longer fits, which returns the task to `planned`.
 
 ## Picking the next task
 
-Among tasks the factory can advance (`draft`, `approved`, `running`, and `waiting` tasks whose outside event happened), across all projects and the ad hoc tasks (in a closed project, only tasks already approved):
+Among tasks the factory can advance (`draft`, `approved`, `running`, and `waiting` tasks whose outside event happened, with every dependency landed), across all projects and the ad hoc tasks (in a closed project, only tasks already approved):
 
 1. Bug fixes before features and chores.
 2. Then by priority, the order of `factory.md`'s list, where `ad hoc` stands for the ad hoc tasks.

@@ -93,6 +93,7 @@ status: draft        # see the lifecycle in SKILL.md
 repo: web-app        # a repository of a product (of the project's, for a project task); else a path or URL; empty for none
 created: 2026-11-28
 parent:              # id of the task that created this one, if any
+depends_on:          # ids of tasks whose change must land first, e.g. [THEME-0001]; empty for none
 caused_by:           # bug fixes: id of the delivered task whose change caused the bug, if any
 branch:              # set by implement or reproduce: asf/THEME-0001-dark-mode
 pr:                  # set by deliver: the pull request URL
@@ -173,7 +174,9 @@ Plan gaps: the plan did not say the theme must apply before first paint; the hum
 review asked for it. Plans for web-app themes should state when the theme loads.
 ```
 
-The heading is `## <date> <time> · <station> · <outcome>`, in local time, 24-hour. A status change names the new status as the outcome. A `blocked` entry says exactly what the human needs to decide or provide.
+The heading is `## <date> <time> · <station> · <outcome>`, in local time, 24-hour, read from the clock when the entry is written (`date '+%Y-%m-%d %H:%M'`), never estimated, so entries are in time order. A status change names the new status as the outcome. A `blocked` entry says exactly what the human needs to decide or provide, one numbered item per problem.
+
+A human action that changes no status, such as an edit to a delivered branch or a correction to a task's files, is logged as `· note · <current status>` with `actor: human`.
 
 The fields line is one list item of `key: value` pairs separated by ` · `. Metrics are computed from it, so its keys are fixed:
 
@@ -181,23 +184,25 @@ The fields line is one list item of `key: value` pairs separated by ` · `. Metr
 |---|---|---|
 | `asf` | always | the plugin version that wrote the entry, from the plugin's `.claude-plugin/plugin.json` |
 | `actor` | always | `factory`, or `human` for approve, unblock, cancel, change requests and merges |
-| `duration` | a station ran | wall-clock time of the station: `45s`, `6m`, `1h20m` |
-| `tokens` | a station ran an agent or model | tokens the station used, when known: `48k` |
-| `cost` | a station ran an agent or model | its estimated cost, when known: `$0.41` |
-| `round` | implement, fix, do, and the verify, review, check and follow up after them | which build of the change this is: `1` for the first, one more after each rework |
+| `duration` | a station ran | wall-clock time of the station: `45s`, `6m`, `1h20m`. For an agent station, the orchestrator measures the agent call and adds it; the agent leaves it out |
+| `tokens` | a station ran an agent or model | tokens the station used, as the agent call reports them: `48k`. Added by the orchestrator |
+| `cost` | a station ran an agent or model | its cost, as the agent call reports it: `$0.41`. Added by the orchestrator |
+| `round` | implement, fix, do, and the verify, review, check and follow up after them | which build of the change this is: `1` for the first, one more after each rework. A build resumed after an unblock keeps its round |
 | `findings` | review, check; follow up on change requests | how many findings or change requests: `3` |
-| `cause` | every entry that sends the task back (rework) | what each problem traces to, counted: `plan 1, implementation 2` (see below) |
-| `kind` | blocked; unblock | why: `scope`, `budget`, `unclear`, `unreproducible`, `access`, `other` |
+| `cause` | every entry that sends the task back (rework), and every `blocked` entry | what each problem traces to, counted: `plan 1, implementation 2` (see below) |
+| `kind` | blocked; unblock | why, one per problem, comma-separated when there are several: `scope`, `budget`, `unclear`, `unreproducible`, `access`, `other`; e.g. `access, scope` |
 | `rounds`, `rework`, `time` | retro | builds in all, rework rounds among them, and the task's total factory time; `tokens` and `cost` there are the task's totals |
 
 Omit a key that does not apply; never invent a value. A value that is not known is left out, not guessed.
 
 ### Causes of rework
 
-Every entry that sends the task back to implement, fix or do says what each problem traces to:
+Every entry that sends the task back to implement, fix or do, and every entry that blocks it, says what each problem traces to:
 
-- `plan`: the plan was missing, wrong or ambiguous about it. The change did what the plan said, and that was not enough: a human change request the acceptance criteria did not cover, a finding about something the scope left out.
+- `plan`: the plan was missing, wrong or ambiguous about it. The change did what the plan said, and that was not enough: a human change request the acceptance criteria did not cover, a finding about something the scope left out, or a block because the plan's Scope or Allowed actions did not provide for what the work needed (a file, a tool, a prerequisite missing on the machine).
 - `implementation`: the plan covered it, and the change did not meet it.
 - `environment`: nothing was wrong with the change: a flaky test, a CI or infrastructure failure.
+
+A block that needs a decision no plan could have made, such as a credential only the human holds, has no `cause`.
 
 Whoever finds the problem classifies it: the reviewer for its findings, the orchestrator for verify, CI and human change requests, comparing each with the plan.
