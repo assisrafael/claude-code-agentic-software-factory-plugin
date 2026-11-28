@@ -18,3 +18,6 @@ The customer-facing web app. Its vision and roadmap are in the web-app repositor
 ## Conventions
 - Commits follow Conventional Commits.
 - Every user-facing change has a Playwright test.
+
+## Plan checklist
+- **web-app-1** Every user-facing change has a Playwright test.

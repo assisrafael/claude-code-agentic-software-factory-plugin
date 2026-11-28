@@ -10,19 +10,22 @@ A task's `type` in `task.md` picks its pipeline. A station with the same name do
 
 **Budget:** a plan may set a `budget` of tokens, factory time (the sum of its stations' durations, not time spent waiting on a human), or both; `factory.md` may set a default; with neither, the task has no budget. After each station the orchestrator adds up the task's spend. When a budget is used up, the task becomes `blocked` with `kind: budget`, and the human raises the budget, gives guidance or cancels the task. A station that is running is never stopped, so the last station may go over by its own cost.
 
-**Retro:** the entry that sets a task to `done` is a `retro` entry, written by the orchestrator: its rounds, its rework by cause, its total tokens and time, and in plain words each **plan gap**, a problem with cause `plan` from a rework or a block, and what the plan should have said. The planner reads recent retros when it plans the next task on the same products, so plan gaps become rarer.
+**Plan check:** every plan, including an amended one, goes to the **plan check** station before it reaches the human. The `reviewer` agent, in plan mode, verifies each answer in the plan's Checklist against the repository, the machine and the other open tasks ([plan-checklist.md](plan-checklist.md)). Findings, each naming its checklist item, send the plan back to the planner with the findings as input, and the next plan is one more `round` of the plan; there is no limit. A pass sets `planned`, and the task waits for `/asf:approve`. Plan check findings are caught before approval, so they are not rework and carry no `cause`.
+
+**Retro:** the entry that sets a task to `done` is a `retro` entry, written by the orchestrator: its rounds, its rework by cause, its total tokens and time, and in plain words each **plan gap**, a problem with cause `plan` from a rework or a block, and what the plan should have said, with the checklist item that should have caught it (`items`), or `new` when none does: a `new` gap is a candidate for a checklist item. The planner reads recent retros when it plans the next task on the same products, so plan gaps become rarer.
 
 ## Feature request (`type: feature`)
 
 ```
-plan → implement → verify → review → deliver → follow up → monitor
-         ↑                                         │
-         └──────────── change requests ────────────┘
+plan ⇄ plan check → implement → verify → review → deliver → follow up → monitor
+                       ↑                                         │
+                       └──────────── change requests ────────────┘
 ```
 
 | Station | Runs in | Input | Result | Next |
 |---|---|---|---|---|
-| plan | `planner` agent | `task.md`, `project.md`, its products' `product.md`, the repository | `plan.md`; status `planned` | waits for `/asf:approve` |
+| plan | `planner` agent | `task.md`, `project.md`, its products' `product.md`, the repository; on a new round, the plan check's findings | `plan.md` with its Checklist answered | plan check |
+| plan check | `reviewer` agent, plan mode | `plan.md`, the checklist, the repository, the machine, the other open tasks | pass, or findings by checklist item | pass → status `planned`, waits for `/asf:approve`; findings → plan |
 | implement | `implementer` agent | `plan.md`, worktree, any failure or change request | commits on the task branch | verify |
 | verify | orchestrator | plan's verification commands | pass or fail, with output | pass → review; fail → implement |
 | review | `reviewer` agent | diff, `plan.md` | approve, or findings | approve → deliver; findings → implement |
@@ -33,16 +36,17 @@ plan → implement → verify → review → deliver → follow up → monitor
 ## Bug fix (`type: bug`)
 
 ```
-reproduce → diagnose → plan → fix → verify → review → deliver → follow up → monitor
-                               ↑                                    │
-                               └───────── change requests ──────────┘
+reproduce → diagnose → plan ⇄ plan check → fix → verify → review → deliver → follow up → monitor
+                                             ↑                                    │
+                                             └───────── change requests ──────────┘
 ```
 
 | Station | Runs in | Input | Result | Next |
 |---|---|---|---|---|
 | reproduce | `bug-investigator` agent | `task.md`, worktree | a failing test or exact steps, in `log.md` | diagnose; cannot reproduce → `blocked` |
 | diagnose | `bug-investigator` agent | the reproduction | root cause with evidence, in `log.md`; `caused_by` set when the cause is a change a factory task delivered | plan |
-| plan | `planner` agent | task, reproduction, root cause | `plan.md` with root cause and fix approach; status `planned` | waits for `/asf:approve` |
+| plan | `planner` agent | task, reproduction, root cause; on a new round, the plan check's findings | `plan.md` with root cause, fix approach and its Checklist answered | plan check |
+| plan check | `reviewer` agent, plan mode | as for a feature; also checks the root cause and the regression test | | as for a feature |
 | fix | `implementer` agent | as implement; keeps the reproduction as a regression test | commits on the task branch | verify |
 | verify | orchestrator | as for a feature; the regression test must pass | | as for a feature |
 | review | `reviewer` agent | also checks the fix addresses the root cause and nothing beyond | | as for a feature |
@@ -56,14 +60,15 @@ Reproduce and diagnose run before approval, locally only. While the task has no 
 For one-off work that is neither a feature nor a bug: a chore, a script to run, a dependency upgrade, a configuration change. It may change a repository, act outside one, or both.
 
 ```
-plan → do → check → deliver
-        ↑      │
-        └──────┘ check fails
+plan ⇄ plan check → do → check → deliver
+                    ↑      │
+                    └──────┘ check fails
 ```
 
 | Station | Runs in | Input | Result | Next |
 |---|---|---|---|---|
-| plan | `planner` agent | `task.md`, `project.md`, its products' `product.md`, the repository if the task names one | `plan.md`, whose Deliverable says whether the result is a pull request or a report; status `planned` | waits for `/asf:approve` |
+| plan | `planner` agent | `task.md`, `project.md`, its products' `product.md`, the repository if the task names one; on a new round, the plan check's findings | `plan.md`, whose Deliverable says whether the result is a pull request or a report, with its Checklist answered | plan check |
+| plan check | `reviewer` agent, plan mode | as for a feature; also checks that each action outside a worktree is named exactly | | as for a feature |
 | do | `implementer` agent | `plan.md`, the worktree if there is a repository, any failure | commits on the task branch, and the plan's Allowed actions carried out, each recorded in `log.md` | check |
 | check | `reviewer` agent | `plan.md`, the change or the actions' results | runs the plan's verification commands and checks every acceptance criterion against the actual result | pass → deliver; fail → do |
 | deliver | orchestrator | the result | a pull request: as for a feature, then follow up, with no monitor; a report: the outcome written to `log.md`, status `done` | |

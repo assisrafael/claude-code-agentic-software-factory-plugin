@@ -61,14 +61,14 @@ A task id is unique across the factory, so a task is found by its id alone, at `
 ## Lifecycle
 
 ```
-draft → planned → approved → running ⇄ waiting
+draft → (plan, plan check) → planned → approved → running ⇄ waiting
                                  ⇅
                               blocked
 running → done
 any status → cancelled
 ```
 
-The status lives in the `status` field of `task.md`'s frontmatter. Whoever changes it also appends a log entry saying why. The orchestrator sets `running` when it starts the first station after an approval or an unblock, and says so in that station's entry. Only a human moves a task to `approved` (with `/asf:approve`), out of `blocked` (with `/asf:unblock`) or to `cancelled` (with `/asf:cancel`, or by closing the pull request unmerged).
+A task stays `draft` while its plan is written and checked: `planned` means the plan passed the plan check and waits for the human. The status lives in the `status` field of `task.md`'s frontmatter. Whoever changes it also appends a log entry saying why. The orchestrator sets `running` when it starts the first station after an approval or an unblock, and says so in that station's entry. Only a human moves a task to `approved` (with `/asf:approve`), out of `blocked` (with `/asf:unblock`) or to `cancelled` (with `/asf:cancel`, or by closing the pull request unmerged).
 
 ## Dependencies
 
@@ -76,7 +76,7 @@ A task can depend on others: `depends_on` in `task.md` lists the ids of tasks wh
 
 - Until every dependency has landed, the factory neither plans nor advances the task. It keeps its status, and `/asf:status` shows what it waits for.
 - A dependency that is `cancelled` blocks the task (`kind: other`): the human decides whether it still makes sense.
-- A plan written before a dependency landed is checked again before its first station after approval: the planner compares it with what landed and amends it if it no longer fits, which returns the task to `planned`.
+- A plan written before a dependency landed is checked again before its first station after approval: the planner compares it with what landed and amends it if it no longer fits, which returns the task to `draft` for a new plan check.
 
 ## Picking the next task
 
@@ -92,4 +92,5 @@ A running task is never interrupted for a higher-priority one.
 
 - Pipelines, station by station: [references/pipelines.md](references/pipelines.md)
 - Formats of `factory.md`, `product.md`, `project.md`, `task.md`, `plan.md` and `log.md`: [references/formats.md](references/formats.md)
+- The checklist every plan is held to before approval: [references/plan-checklist.md](references/plan-checklist.md)
 - Productivity and quality metrics, and how each is computed: [references/metrics.md](references/metrics.md)

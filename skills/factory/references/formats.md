@@ -49,6 +49,11 @@ for example, "The vision and roadmap are in web-app's README.md."
 ## Conventions
 Anything every task on this product must follow: commit style,
 pull request template, areas that need extra care.
+
+## Plan checklist
+Optional: items every plan on this product is also held to, beside the
+plugin's checklist, with ids prefixed by the product's name:
+- **web-app-1** Every user-facing change has a Playwright test.
 ```
 
 A repository's `path` is relative to the product folder. `test` is the repository's own test command; a plan may add more checks.
@@ -145,7 +150,16 @@ What the factory may do outside the worktree: for example, push branch
 ## Monitoring
 What to watch after the merge (deployments, logs, metrics, the bug's symptoms),
 how to watch it, and for how long.
+
+## Checklist
+One line per item of the plan checklist and the product's own, in order:
+- [x] feas-1: `node --version` → v22.11.0, matching `engines.node`
+- [ ] deps-2: THEME-0002 also edits theme.css; ...
+- n/a accept-3: not a bug fix
+- human intent-1: the planner's reading of the request
 ```
+
+The Checklist section answers every item of [plan-checklist.md](plan-checklist.md) and of the product's **Plan checklist**, as that file says. The plan check verifies it, and the human confirms the `human` items at approval.
 
 ## log.md
 
@@ -154,12 +168,22 @@ Append-only. One entry per event, newest last. Each entry is a heading, a **fiel
 ```markdown
 # Log
 
-## 2026-11-28 10:02 · plan · planned
-- asf: 0.2.0 · actor: factory · duration: 6m · tokens: 48k · cost: $0.41
-Wrote plan.md. Open question for the reviewer of the plan: ...
+## 2026-11-28 10:02 · plan · done
+- asf: 0.4.0 · actor: factory · duration: 6m · tokens: 48k · cost: $0.41 · round: 1
+Wrote plan.md. Open question for the human: ...
+
+## 2026-11-28 10:05 · plan check · failed
+- asf: 0.4.0 · actor: factory · duration: 2m · tokens: 31k · round: 1 · findings: 1 · items: feas-2
+1. feas-2: Verification runs Playwright, but Chromium is not installed and the plan does not provide it. Back to plan.
+
+## 2026-11-28 10:09 · plan · done
+- asf: 0.4.0 · actor: factory · duration: 2m · tokens: 20k · round: 2
+
+## 2026-11-28 10:11 · plan check · planned
+- asf: 0.4.0 · actor: factory · duration: 1m · tokens: 25k · round: 2 · findings: 0
 
 ## 2026-11-28 11:15 · approve · approved
-- asf: 0.2.0 · actor: human
+- asf: 0.4.0 · actor: human
 
 ## 2026-11-28 11:52 · implement · done
 - asf: 0.2.0 · actor: factory · duration: 30m · tokens: 190k · cost: $1.60 · round: 1
@@ -169,9 +193,11 @@ Wrote plan.md. Open question for the reviewer of the plan: ...
 `npm test`: 2 failures in theme.test.ts. Back to implement.
 
 ## 2026-11-28 14:30 · retro · done
-- asf: 0.2.0 · actor: factory · rounds: 3 · rework: 2 · cause: plan 1, implementation 1 · tokens: 410k · time: 1h05m
+- asf: 0.2.0 · actor: factory · rounds: 3 · rework: 2 · cause: plan 1, implementation 1 · items: new · tokens: 410k · time: 1h05m
 Plan gaps: the plan did not say the theme must apply before first paint; the human
 review asked for it. Plans for web-app themes should state when the theme loads.
+Checklist item: new. Proposed for web-app's Plan checklist: "A theme or style change
+says when it applies relative to first paint."
 ```
 
 The heading is `## <date> <time> · <station> · <outcome>`, in local time, 24-hour, read from the clock when the entry is written (`date '+%Y-%m-%d %H:%M'`), never estimated, so entries are in time order. A status change names the new status as the outcome. A `blocked` entry says exactly what the human needs to decide or provide, one numbered item per problem.
@@ -187,8 +213,10 @@ The fields line is one list item of `key: value` pairs separated by ` · `. Metr
 | `duration` | a station ran | wall-clock time of the station: `45s`, `6m`, `1h20m`. For an agent station, the orchestrator measures the agent call and adds it; the agent leaves it out |
 | `tokens` | a station ran an agent or model | tokens the station used, as the agent call reports them: `48k`. Added by the orchestrator |
 | `cost` | a station ran an agent or model | its cost, as the agent call reports it: `$0.41`. Added by the orchestrator |
-| `round` | implement, fix, do, and the verify, review, check and follow up after them | which build of the change this is: `1` for the first, one more after each rework. A build resumed after an unblock keeps its round |
-| `findings` | review, check; follow up on change requests | how many findings or change requests: `3` |
+| `round` | implement, fix, do, and the verify, review, check and follow up after them; plan and plan check | which build of the change this is: `1` for the first, one more after each rework. A build resumed after an unblock keeps its round. On plan and plan check entries it counts versions of the plan instead: one more after each failed plan check or amendment |
+| `findings` | review, check, plan check; follow up on change requests | how many findings or change requests: `3` |
+| `items` | plan check with findings; retro with plan gaps | the checklist item ids involved, comma-separated: `feas-2, deps-2`. In a retro, the item that should have caught each plan gap, or `new` when no item covers it |
+| `unchecked` | approve | the checklist items the human approved while they were not met: `deps-2`. Omitted when every item was met |
 | `cause` | every entry that sends the task back (rework), and every `blocked` entry | what each problem traces to, counted: `plan 1, implementation 2` (see below) |
 | `kind` | blocked; unblock | why, one per problem, comma-separated when there are several: `scope`, `budget`, `unclear`, `unreproducible`, `access`, `other`; e.g. `access, scope` |
 | `rounds`, `rework`, `time` | retro | builds in all, rework rounds among them, and the task's total factory time; `tokens` and `cost` there are the task's totals |
