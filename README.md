@@ -131,17 +131,20 @@ A task can create **follow-up tasks** for work it discovers but that is outside 
 
 Each task type has its own pipeline. Stations with the same name do the same thing in every pipeline.
 
+Every plan is held to a **plan checklist** ([skills/factory/references/plan-checklist.md](skills/factory/references/plan-checklist.md)) before you see it: intent, scope, acceptance criteria, feasibility on this machine, allowed actions, dependencies and siblings, size and monitoring. The planner answers each item with evidence, an independent plan check verifies the answers, and `/asf:approve` asks you only for what needs a human: whether the plan is what you meant, whether its acceptance criteria are what you would check, and whether its actions are acceptable. A product can add items of its own. Retros name the item that should have caught each plan gap, or propose a new one, so the checklist grows from what goes wrong.
+
 ### Feature request
 
 ```
-plan → implement → verify → review → deliver → follow up → monitor
-         ↑                                         │
-         └──────────── change requests ────────────┘
+plan ⇄ plan check → implement → verify → review → deliver → follow up → monitor
+                       ↑                                         │
+                       └──────────── change requests ────────────┘
 ```
 
 | Station | What it does |
 |---|---|
-| **plan** | Reads the task and the target repository, writes the plan for approval |
+| **plan** | Reads the task and the target repository, writes the plan and answers the plan checklist |
+| **plan check** | An independent reviewer verifies the plan against the checklist; findings go back to plan, and only a plan that passes reaches you |
 | **implement** | Builds the feature in an isolated worktree |
 | **verify** | Runs the repository's tests; the task does not move on unless they pass |
 | **review** | An independent reviewer checks the change against the acceptance criteria |
@@ -154,16 +157,17 @@ The task is `done` once the pull request is merged and the monitoring period end
 ### Bug fix
 
 ```
-reproduce → diagnose → plan → fix → verify → review → deliver → follow up → monitor
-                               ↑                                    │
-                               └───────── change requests ──────────┘
+reproduce → diagnose → plan ⇄ plan check → fix → verify → review → deliver → follow up → monitor
+                                             ↑                                    │
+                                             └───────── change requests ──────────┘
 ```
 
 | Station | What it does |
 |---|---|
 | **reproduce** | Reproduces the bug from the report, ideally as a failing test. If it cannot, the task is `blocked` until a human adds more information |
 | **diagnose** | Finds the root cause, not just the place where the symptom shows |
-| **plan** | Writes the plan for approval, including the root cause and how the fix addresses it |
+| **plan** | Writes the plan, including the root cause and how the fix addresses it, and answers the plan checklist |
+| **plan check** | Same as for a feature request |
 | **fix** | Fixes the root cause in an isolated worktree, keeping the reproduction as a regression test |
 | **verify** | Runs the repository's tests; the regression test must now pass, along with everything else |
 | **review** | An independent reviewer checks that the fix addresses the root cause and changes nothing beyond it |
@@ -180,14 +184,15 @@ The task is `done` once the pull request is merged and monitoring shows the symp
 For one-off work that is neither a feature nor a bug: a chore, a script to run, a dependency upgrade, a configuration change.
 
 ```
-plan → do → check → deliver
-        ↑      │
-        └──────┘ check fails
+plan ⇄ plan check → do → check → deliver
+                    ↑      │
+                    └──────┘ check fails
 ```
 
 | Station | What it does |
 |---|---|
-| **plan** | Writes the plan for approval. Its deliverable is a pull request or a report, and its allowed actions name exactly what the chore may do outside a worktree |
+| **plan** | Writes the plan. Its deliverable is a pull request or a report, and its allowed actions name exactly what the chore may do outside a worktree |
+| **plan check** | Same as for a feature request |
 | **do** | Does the work: changes in an isolated worktree, and the plan's allowed actions, each recorded in `log.md` |
 | **check** | An independent checker runs the plan's verifications and checks every acceptance criterion against the actual result |
 | **deliver** | Opens a pull request and follows up on it, or writes the outcome as a report |
@@ -205,6 +210,8 @@ When the factory picks the next task to work on, across all its projects and ad 
 3. Then oldest first.
 
 A task that is already running is not interrupted when a higher-priority task arrives.
+
+Plans in a project, and on a repository, are written one at a time, oldest first, each knowing the plans before it, so two plans never decide the same thing differently. New tasks are written the same way, after reading the project's existing ones.
 
 A task can depend on others (`depends_on` in its `task.md`). The factory does not plan or advance it until their changes have landed, and checks an earlier plan against what landed before implementing it.
 

@@ -26,6 +26,9 @@ How good the factory's work is, judged first by its own checks and then by human
 | Metric | Definition | What it says about the factory |
 |---|---|---|
 | **Plan acceptance** | Share of plans approved without an amendment. | Whether the planner understood the task. |
+| **First-pass plan check** | Share of tasks whose first plan check passed, and plan rounds per task. | How well the planner meets the checklist on its own. |
+| **Plan check findings by item** | Findings per checklist item (`items` on plan check entries). | Which items the planner keeps missing: what to improve in the planner first. |
+| **Unchecked approvals** | Approvals with `unchecked` items, and how many of them later had a plan gap on the same item. | Whether approving past an unmet item costs rework. |
 | **First-pass verify** | Share of tasks whose first verify passed. | Implementer quality before any feedback. |
 | **First-pass review** | Share of tasks whose first review approved, or for chores, whose first check passed. | Implementer quality as the reviewer sees it. |
 | **Change requests** | Human change requests per pull request (`findings` on follow up entries). | Problems the factory's own review missed. The most direct measure of the reviewer. |
@@ -44,6 +47,8 @@ Rework is every time a task goes back to implement, fix or do. It is the factory
 | **Rework per task** | Rework rounds per task (`rework` in the retro), by what sent it back: verify, review or check, CI, human change request, monitor. | Where in the pipeline problems are caught. The later, the costlier. |
 | **First-time right** | Share of tasks done with no rework at all. | The overall quality of plan and implementation together. |
 | **Plan gaps** | Problems with cause `plan`, from rework and from blocks, per task, and the share of tasks with none. | How effective the plans are. The figure to bring down by improving the planner, the product's vision or conventions, or the task's own description. |
+| **Checklist misses** | Plan gaps whose item (`items` in the retro) the plan answered as met and the plan check passed. | The plan check is too lenient on that item, or the item is worded too loosely. |
+| **Checklist candidates** | Plan gaps with `items: new`, grouped by what they describe. | Gaps no item covers: recurring ones are the next items to add to the checklist. |
 | **Implementation misses** | Problems with cause `implementation`, per task. | The plan was right and the change missed it: the implementer's share. |
 | **Environment noise** | Problems with cause `environment`, per task. | Flaky tests and infrastructure: not the plan's fault, but rework all the same. |
 | **Rework cost** | Tokens and factory time spent from the second round on, as a share of the task's total. | What rework costs. |
@@ -60,5 +65,7 @@ A metric alone says little; pairs do:
 - A high **blocked rate** of kind `scope` means plans are drawn too tight.
 - Many **plan gaps** from human change requests, with few from review, means the reviewer checks against the plan but not against what the human wanted: the plan's acceptance criteria are the weak point.
 - Many **implementation misses** with few **plan gaps** means the plans are good and the implementer needs work.
+- Many **checklist misses** on one item means the plan check accepts weak evidence for it: tighten the item or the reviewer's plan mode.
+- Recurring **checklist candidates** on one product belong in that product's Plan checklist; across products, in the plugin's.
 
 `/asf:metrics` computes these for the factory, a project, or a period, and compares plugin versions.
