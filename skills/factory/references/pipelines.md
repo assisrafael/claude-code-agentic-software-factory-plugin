@@ -2,7 +2,7 @@
 
 A task's `type` in `task.md` picks its pipeline. A station with the same name does the same thing in every pipeline. Each station appends a log entry when it ends, with the fields line from [formats.md](formats.md), and records its result before the next station starts.
 
-**Who runs a station:** stations marked with an agent run in that subagent, with a fresh context, given the task folder's path. The others run in the orchestrating session (`/asf:run`). An agent writes its own log entry without `duration`, `tokens` or `cost`, which the orchestrator measures and adds; the reviewer writes nothing, and the orchestrator logs its verdict.
+**Who runs a station:** stations marked with an agent run in that subagent, with a fresh context, given the task folder's path. The others run in the orchestrating session (`/asf:run`). Every agent, the reviewer included, writes its own log entry with `asf log`, without `duration`, `tokens` or `cost`, which the orchestrator measures and adds with `asf record`. The orchestrator learns the outcome from the files, not from what the agent returns. Which station a task needs next is computed by `asf next` from its status and its newest result entry.
 
 **Dependencies:** a task whose `depends_on` tasks have not all landed is not planned or advanced (see the skill's Dependencies section).
 

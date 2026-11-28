@@ -9,6 +9,6 @@ Cancel the task whose id is the first word of `$ARGUMENTS`; the rest is the reas
 
 1. If the task is already `done` or `cancelled`, say so and stop.
 2. Confirm with the user, naming anything left open: an open pull request, a worktree, a branch.
-3. On confirmation, set `status: cancelled` and append a log entry `· cancel · cancelled` with `actor: human` and the reason.
+3. On confirmation, run `node ${CLAUDE_PLUGIN_ROOT}/bin/asf.mjs log <task> cancel cancelled --actor human --status cancelled --text "<reason>"`.
 
 Do not close pull requests, delete branches or remove worktrees: list them and leave that to the user.

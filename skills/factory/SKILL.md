@@ -94,6 +94,23 @@ Plans within a project are written **one at a time**, oldest task first, and so 
 
 Tasks are written the same way: a new task is written after reading the project's existing tasks, so it neither repeats nor contradicts them, and says which of them it builds on (`depends_on`).
 
+## The asf CLI
+
+The rules above are implemented in the plugin's CLI, `bin/asf.mjs`, which every station and command uses instead of reading or writing the files by hand. Run it with Node from the factory folder: `node <plugin>/bin/asf.mjs <command>`; `--json` gives machine-readable output, and exit codes are 0 ok, 1 validation errors, 2 refused, 3 conflict.
+
+| Command | What it does |
+|---|---|
+| `asf next [--poll] [--all]` | The ready work items, `{ task, station, agent, round, input, status, folder }`, after every rule: lifecycle, dependencies, planning in sequence, claims, priority and the `concurrency` limit |
+| `asf claim <task> <station>` | Marks a work item as taken (a log entry with a `claim` field); refuses a second claim |
+| `asf log <task> <station> <outcome>` | The only way to write a log entry: clock time, plugin version, valid fields, and a status change only along the lifecycle and only by its owner |
+| `asf record <task> --duration … --tokens …` | Adds the orchestrator's measurements to the entry an agent wrote |
+| `asf stale [--release]` | Claims that never got a result |
+| `asf poll` | Pull request events of waiting tasks: merged, closed, changes, checks-failed |
+| `asf status [task]` | Each task's state, next station and what it waits for |
+| `asf validate` | Every factory file against the formats |
+
+**Who owns a status.** The factory moves tasks that are `draft`, `approved`, `running` or `waiting`; the human moves tasks that are `planned` or `blocked`, and cancels. So the factory and a human never act on the same task at once, and a human's answer becomes the factory's work by changing the status. The CLI refuses a status change by the wrong owner.
+
 ## References
 
 - Pipelines, station by station: [references/pipelines.md](references/pipelines.md)

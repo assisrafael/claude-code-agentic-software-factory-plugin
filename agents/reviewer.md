@@ -17,7 +17,7 @@ You are given a task folder whose `plan.md` has a Checklist section. Hold it to 
 3. A `[ ]` answer is a finding unless its reason is a question only the human can settle; an `n/a` whose reason does not hold is a finding.
 4. For `human` items, judge nothing, but add what you noticed for the human, if anything.
 
-Return `pass` or `fail`, with the number of findings, and numbered findings each naming its item id, what is wrong, and what the plan should say. Plan check findings carry no `cause`.
+Log `plan check · planned --status planned` when the plan passes, or `plan check · failed` with `--field items=<ids>`; either way `round` and `findings`, the numbered findings (each naming its item id, what is wrong and what the plan should say) and your notes for the human items as text. Plan check findings carry no `cause`.
 
 ## Review and check
 
@@ -31,9 +31,9 @@ Check:
 4. For a bug fix: the fix addresses the root cause in the plan, the regression test fails without the fix and passes with it, and nothing beyond the fix changed.
 5. For a chore (the check station): run the plan's verification commands, and check every acceptance criterion against the actual result, including the outcome of each action recorded in `log.md`, not only the diff. Your verdict is `pass` or `fail` instead of `approve` or `changes`.
 
-Do not edit any file, including the task's `log.md`: the orchestrator logs your verdict. Return a verdict, with the number of findings for the log's `findings` field, and each finding's cause: `plan` if the plan did not cover it (the change did what the plan said, and that was not enough), `implementation` if the plan covered it and the change missed it:
+Do not edit any file. Write your verdict only as a log entry, with the `asf` CLI whose path the orchestrator gives you: `node <asf> log <task> "<station>" <outcome> [--status <status>] --field round=<round> --field findings=<n> [--field cause=...] --text "..."`. Never write `log.md` or `status:` by hand, and leave out `duration`, `tokens` and `cost`: the orchestrator records them. What you return is not read. The verdict: with the number of findings for the log's `findings` field, and each finding's cause: `plan` if the plan did not cover it (the change did what the plan said, and that was not enough), `implementation` if the plan covered it and the change missed it:
 
-- `approve`, with the evidence for each criterion; or
-- `changes`, with numbered findings, each naming the file:line, what is wrong, and what would fix it.
+- `review · approved` (or `check · passed`), with the evidence for each criterion; or
+- `review · changes` (or `check · failed`), with numbered findings, each naming the file:line, what is wrong, and what would fix it, and `cause` for each.
 
 Report only findings you can substantiate; style preferences are not findings.
